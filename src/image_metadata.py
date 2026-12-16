@@ -19,11 +19,11 @@ from image_discovery import discover_images
 import cv2
 from PIL import Image, ExifTags
 import hashlib
-
+import uuid
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-
+#Function to extract basic filesystem metadata from an image
 def extract_file_metadata(image_path: str | Path) -> dict:
     """
     Extract basic filesystem metadata from an image.
@@ -75,7 +75,7 @@ def extract_file_metadata(image_path: str | Path) -> dict:
 
     return metadata
 
-
+#Function to extract technical image metadata using OpenCV
 def extract_image_metadata(image_path: str | Path) -> dict:
     """
     Extract technical metadata from a decoded image.
@@ -150,6 +150,7 @@ def extract_image_metadata(image_path: str | Path) -> dict:
 
     return metadata
 
+#Function to extract EXIF metadata from an image using Pillow
 def extract_exif_metadata(image_path: str | Path) -> dict:
     """
     Extract EXIF metadata from an image using Pillow.
@@ -207,6 +208,7 @@ def extract_exif_metadata(image_path: str | Path) -> dict:
             }
     return metadata
 
+#Function to calculate file hash for integrity check
 def calculate_file_hash(image_path: str | Path, 
                         algorithm: str = "sha256",
                         chunk_size: int=65536) -> str:
@@ -239,8 +241,41 @@ def calculate_file_hash(image_path: str | Path,
             sha256_hash.update(chunk)
     return sha256_hash.hexdigest()
     
-    
-    
+#Fucntion to generate a unique identifier for an image file
+def genrate_image_uuid()-> str:
+    """
+    Generate a unique identifier (UUID) for an image file.
+
+    Returns:
+        str: A unique UUID string.
+    """
+    image_id= uuid.uuid4()
+    return str(image_id)    
+#Function to validate the genrated UUID
+def validate_image_id(image_id: str) -> bool:
+    """
+    Validate whether an image identifier is a canonical UUID4.
+
+    Args:
+        image_id: Image identifier to validate.
+
+    Returns:
+        bool: True if valid, otherwise False.
+    """
+
+    try:
+        parsed_uuid = uuid.UUID(image_id)
+
+        return (
+            parsed_uuid.version == 4
+            and str(parsed_uuid) == image_id
+        )
+
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
+
 if __name__ == "__main__":
 
     raw_directory = PROJECT_ROOT / "data" / "raw"
@@ -264,30 +299,14 @@ if __name__ == "__main__":
 
     # Level 1: Filesystem metadata
     file_metadata = extract_file_metadata(sample_image)
-
     print("\nLEVEL 1: FILE METADATA\n")
-
     pprint(file_metadata, sort_dicts=False)
 
     # Level 2: Technical image metadata
     image_metadata = extract_image_metadata(sample_image)
-
     print("\nLEVEL 2: IMAGE METADATA\n")
-
     pprint(image_metadata, sort_dicts=False)
-
-    # Combine both dictionaries
-    combined_metadata = {
-        **file_metadata,
-        **image_metadata
-    }
-
-    print("\nCOMBINED METADATA\n")
-
-    pprint(combined_metadata, sort_dicts=False)
-
-    print("\nImage metadata extraction completed.")
-
+    
     #Level 3: EXIF metadata extraction
     exif_metadata = extract_exif_metadata(sample_image)
     print("\nLEVEL 3: EXIF METADATA\n")
@@ -304,12 +323,24 @@ if __name__ == "__main__":
     print ("\nLEVEL 4: FILE INTEGRITY CHECK\n")
     pprint(integrity_metadata, sort_dicts=False)
 
+    #Level 5: Generate unique identifier for the image
+    image_id= genrate_image_uuid()
+    identity_metadata = {
+    "image_id": image_id,
+    "id_type": "UUID",
+    "id_version": 4,
+    "id_valid": validate_image_id(image_id)
+    }
+    print("\nLEVEL 5: IMAGE UNIQUE IDENTIFIER\n")
+    pprint(identity_metadata, sort_dicts=False)
+
     #combine all metadata dictionaries
     combined_metadata_all = {
         **file_metadata,
         **image_metadata,
         **exif_metadata,
-        **integrity_metadata
+        **integrity_metadata,
+        **identity_metadata
     }
     print("\nCOMBINED METADATA (ALL LEVELS)\n")
     pprint(combined_metadata_all, sort_dicts=False)
