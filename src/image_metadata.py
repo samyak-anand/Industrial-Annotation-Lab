@@ -18,7 +18,7 @@ from matplotlib import image
 from image_discovery import discover_images
 import cv2
 from PIL import Image, ExifTags
-
+import hashlib
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -207,8 +207,38 @@ def extract_exif_metadata(image_path: str | Path) -> dict:
             }
     return metadata
 
+def calculate_file_hash(image_path: str | Path, 
+                        algorithm: str = "sha256",
+                        chunk_size: int=65536) -> str:
     
+    """
+    Calculate the hash of an image file using the specified algorithm.
 
+    Args:
+        image_path: Path to the image file.
+        algorithm: Hashing algorithm to use (default is "sha256").
+
+    Returns:
+        str: Hexadecimal hash of the image file.
+    """
+
+
+    path = Path(image_path).resolve()
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Image file not found: {path}"
+        )
+    if chunk_size <= 0:
+        raise ValueError("Chunk size must be a positive integer.")
+    sha256_hash = hashlib.sha256()
+    with path.open("rb") as f:
+        while True:
+            chunk = f.read(chunk_size)
+            if not chunk:
+                break
+            sha256_hash.update(chunk)
+    return sha256_hash.hexdigest()
+    
     
     
 if __name__ == "__main__":
@@ -262,3 +292,24 @@ if __name__ == "__main__":
     exif_metadata = extract_exif_metadata(sample_image)
     print("\nLEVEL 3: EXIF METADATA\n")
     pprint(exif_metadata, sort_dicts=False)
+    
+    #Level 4: Calculate file hash/ File integrity check
+    file_hash = calculate_file_hash(sample_image)
+    integrity_metadata = {
+        "hash_algorithm": "sha256",
+        "file_hash": file_hash,
+        "hash_length": len(file_hash),
+        "hash_valid": len(file_hash) == 64,
+        }
+    print ("\nLEVEL 4: FILE INTEGRITY CHECK\n")
+    pprint(integrity_metadata, sort_dicts=False)
+
+    #combine all metadata dictionaries
+    combined_metadata_all = {
+        **file_metadata,
+        **image_metadata,
+        **exif_metadata,
+        **integrity_metadata
+    }
+    print("\nCOMBINED METADATA (ALL LEVELS)\n")
+    pprint(combined_metadata_all, sort_dicts=False)
