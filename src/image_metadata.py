@@ -330,7 +330,17 @@ if __name__ == "__main__":
         print("No supported images found.")
         raise SystemExit(0)
 
-    sample_image = images[0]
+    """
+    # Iterate through all discovered images
+    for index, sample_image in enumerate(images, start=1):
+
+        print("\n" + "=" * 60)
+
+        print(f"Processing image: {index}/{len(images)}")
+        print(f"Selected image: {sample_image.name}")
+    """
+
+    sample_image = images[0]      #checking of single image metadata extraction
 
     print(f"\nSelected image: {sample_image.name}")
 
