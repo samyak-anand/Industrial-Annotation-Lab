@@ -257,3 +257,8 @@ if __name__ == "__main__":
     pprint(combined_metadata, sort_dicts=False)
 
     print("\nImage metadata extraction completed.")
+
+    #Level 3: EXIF metadata extraction
+    exif_metadata = extract_exif_metadata(sample_image)
+    print("\nLEVEL 3: EXIF METADATA\n")
+    pprint(exif_metadata, sort_dicts=False)
