@@ -20,6 +20,7 @@ import cv2
 from PIL import Image, ExifTags
 import hashlib
 import uuid
+from datetime import datetime, timezone
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -274,7 +275,43 @@ def validate_image_id(image_id: str) -> bool:
     except (ValueError, TypeError, AttributeError):
         return False
 
+#Funtion to add timestamp to the metadata dictionary
+def generate_ingestion_timestamp() -> str:
+    """
+    Generate a UTC timestamp for metadata ingestion.
 
+    Returns:
+        str: ISO 8601 formatted UTC timestamp.
+    """
+    return datetime.now(timezone.utc).isoformat()
+
+
+
+def generate_lifecycle_metadata(
+    source_type: str = "unknown"
+) -> dict:
+    """
+    Generate initial lifecycle metadata for an image.
+
+    Args:
+        source_type: Image acquisition or ingestion source.
+
+    Returns:
+        dict: Initial image lifecycle metadata.
+    """
+
+    metadata = {
+        "ingestion_timestamp": generate_ingestion_timestamp(),
+        "source_type": source_type,
+        "processing_status": "raw",
+        "component_id": None,
+        "camera_id": None,
+        "view_angle_deg": None,
+        "calibration_id": None,
+        "parent_image_id": None
+    }
+
+    return metadata
 
 if __name__ == "__main__":
 
@@ -334,13 +371,22 @@ if __name__ == "__main__":
     print("\nLEVEL 5: IMAGE UNIQUE IDENTIFIER\n")
     pprint(identity_metadata, sort_dicts=False)
 
+    #Level 6: Generate lifecycle metadata for the image
+    lifecycle_metadata = generate_lifecycle_metadata(
+    source_type="authorized_external"
+    )
+
+    print("\nLEVEL 6: IMAGE LIFECYCLE METADATA\n")
+
+    pprint(lifecycle_metadata, sort_dicts=False)
     #combine all metadata dictionaries
     combined_metadata_all = {
         **file_metadata,
         **image_metadata,
         **exif_metadata,
         **integrity_metadata,
-        **identity_metadata
+        **identity_metadata,
+        **lifecycle_metadata
     }
     print("\nCOMBINED METADATA (ALL LEVELS)\n")
     pprint(combined_metadata_all, sort_dicts=False)
