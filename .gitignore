@@ -1,0 +1,93 @@
+# ==========================================
+# Python Virtual Environment
+# ==========================================
+.venv/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==========================================
+# IDE Configuration
+# ==========================================
+.idea/
+.vscode/
+
+# ==========================================
+# Jupyter Notebook
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# Environment Variables and Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+secrets/
+credentials.json
+
+# ==========================================
+# Industrial Images and Datasets
+# ==========================================
+data/
+datasets/
+
+# ==========================================
+# Annotation Outputs
+# ==========================================
+outputs/
+exports/
+runs/
+predictions/
+
+# ==========================================
+# Model Weights and Checkpoints
+# ==========================================
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+
+# ==========================================
+# Database Files
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# Testing and Coverage
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Build and Distribution
+# ==========================================
+build/
+dist/
+*.egg-info/
+
+# ==========================================
+# Logs and Temporary Files
+# ==========================================
+logs/
+*.log
+*.tmp
+*.temp
+
+# ==========================================
+# Operating System Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini

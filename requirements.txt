@@ -1,0 +1,14 @@
+# Core libraries
+numpy
+pandas
+opencv-python
+pillow
+matplotlib
+pyyaml
+
+# Learning and experimentation
+jupyter
+ipykernel
+
+# Testing
+pytest
