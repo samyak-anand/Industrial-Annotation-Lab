@@ -1,0 +1,40 @@
+# Industrial Annotation Lab
+# Central Project Configuration
+
+project:
+  name: Industrial Annotation Lab
+  version: "0.1.0"
+  description: Python-based industrial image annotation framework
+  environment: development
+
+paths:
+  raw_images: data/raw
+  processed_images: data/processed
+  annotations: data/annotations
+  datasets: data/datasets
+  reports: reports
+  notebooks: notebooks
+  documentation: docs
+
+configuration:
+  image_metadata: config/image_metadata.yaml
+  classes: config/classes.yaml
+  ctq_parameters: config/ctq_parameters.yaml
+  annotation: config/annotation.yaml
+  validation: config/validation.yaml
+  kpi: config/kpi.yaml
+
+system:
+  random_seed: 42
+  timezone: UTC
+  encoding: utf-8
+
+logging:
+  enabled: true
+  level: INFO
+  directory: logs
+
+security:
+  allow_confidential_data_export: false
+  preserve_original_images: true
+  require_human_review: true
